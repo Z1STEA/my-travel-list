@@ -1,5 +1,6 @@
 {
   "name": "travel-list-app-starter",
+  "homepage": "https://z1stea.github.io/my-travel-list/",
   "version": "0.1.0",
   "private": true,
   "dependencies": {
