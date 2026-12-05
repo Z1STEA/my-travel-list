@@ -1,154 +1,37 @@
 
 import { useState } from "react";
 
+import Logo from "./Logo";
+import Form from "./Form";
+import PackingList from "./PackingList";
+import Stats from "./Stats";
+
 // Initial packing items
 const initialItems = [
   { id: 1, description: "Shirt", quantity: 5, packed: false },
   { id: 2, description: "Pants", quantity: 2, packed: false },
 ];
 
-function Logo() {
-  return <h1>My Travel List</h1>;
-}
-
-function Form(props) {
-  const [description, setDescription] = useState("");
-  const [quantity, setQuantity] = useState(1);
-
-  function handleSubmit(e) {
-    e.preventDefault();
-
-    if (description.trim() === "") {
-      return;
-    }
-
-    const newItem = {
-      id: Date.now(),
-      description: description,
-      quantity: quantity,
-      packed: false,
-    };
-
-    props.onAddItems(newItem);
-
-    setDescription("");
-    setQuantity(1);
-  }
-
-  return (
-    <form className="add-form" onSubmit={handleSubmit}>
-      <h3>What do you need to pack?</h3>
-
-      <select
-        value={quantity}
-        onChange={function (e) {
-          setQuantity(Number(e.target.value));
-        }}
-      >
-        <option value="1">1</option>
-        <option value="2">2</option>
-        <option value="3">3</option>
-      </select>
-
-      <input
-        type="text"
-        placeholder="Item..."
-        value={description}
-        onChange={function (e) {
-          setDescription(e.target.value);
-        }}
-      />
-
-      <button type="submit">ADD</button>
-    </form>
-  );
-}
-
-function Item(props) {
-  let textStyle = {};
-
-  if (props.item.packed) {
-    textStyle.textDecoration = "line-through";
-  }
-
-  return (
-    <li>
-      <input
-        type="checkbox"
-        checked={props.item.packed}
-        onChange={function () {
-          props.onUpdateItem(props.item.id);
-        }}
-      />
-
-      <span style={textStyle}>
-        {props.item.quantity} {props.item.description}
-      </span>
-
-      <button
-        type="button"
-        onClick={function () {
-          props.onDeleteItem(props.item.id);
-        }}
-      >
-        ❌
-      </button>
-    </li>
-  );
-}
-
-function PackingList(props) {
-  return (
-    <div className="list">
-      <ul>
-        {props.items.map(function (item) {
-          return (
-            <Item
-              item={item}
-              onUpdateItem={props.onUpdateItem}
-              onDeleteItem={props.onDeleteItem}
-              key={item.id}
-            />
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
-function Stats(props) {
-  const totalItems = props.items.length;
-
-  const packedItems = props.items.filter(function (item) {
-    return item.packed;
-  }).length;
-
-  let percentage = 0;
-
-  if (totalItems > 0) {
-    percentage = Math.round((packedItems / totalItems) * 100);
-  }
-
-  return (
-    <footer className="stats">
-      <em>
-        {totalItems === 0
-          ? "Start adding some items to your packing list!"
-          : `You have ${totalItems} items in the list. You already packed ${packedItems} (${percentage}%).`}
-      </em>
-    </footer>
-  );
-}
-
 function App() {
   const [items, setItems] = useState(initialItems);
 
+  // Add a new item
   function handleAddItems(newItem) {
     setItems(function (previousItems) {
       return [...previousItems, newItem];
     });
   }
 
+  // Delete an item
+  function handleDeleteItem(id) {
+    setItems(function (previousItems) {
+      return previousItems.filter(function (item) {
+        return item.id !== id;
+      });
+    });
+  }
+
+  // Update packed status
   function handleUpdateItem(id) {
     setItems(function (previousItems) {
       return previousItems.map(function (item) {
@@ -161,14 +44,6 @@ function App() {
     });
   }
 
-  function handleDeleteItem(id) {
-    setItems(function (previousItems) {
-      return previousItems.filter(function (item) {
-        return item.id !== id;
-      });
-    });
-  }
-
   return (
     <div className="app">
       <Logo />
@@ -177,8 +52,8 @@ function App() {
 
       <PackingList
         items={items}
-        onUpdateItem={handleUpdateItem}
         onDeleteItem={handleDeleteItem}
+        onUpdateItem={handleUpdateItem}
       />
 
       <Stats items={items} />
